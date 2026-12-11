@@ -47,10 +47,11 @@ every native dependency.
 ### 2. Audit what F-Droid would reject
 
 Start with the **age gate** in [references/inclusion-audit.md](references/inclusion-audit.md):
-at least 3 months of active development, or a stated exception. Then classify every native
+at least 6 months of active development in public (re-read the live policy: the number moves), or a
+stated exception. Then classify every native
 dependency and every network use: _keep_, _patch_, _remove_, or _keep with an anti-feature_.
 
-**Done when** the date the app turns 3 months old (or its exception, with proof) is on the sheet,
+**Done when** the date the app reaches 6 months in public (or its exception, with proof) is on the sheet,
 each dependency has a class and a reason, and the owner has approved the list of features the
 F-Droid build loses.
 

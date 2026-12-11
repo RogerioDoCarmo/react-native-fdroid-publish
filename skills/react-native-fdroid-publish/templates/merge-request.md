@@ -28,8 +28,8 @@ value", and a reviewer reads this paragraph for it.>
 Tick a box only when it is true. When one is not, leave it unticked and add the reason after it,
 on the same line. Answers that need saying:
 
-- Inclusion policy, quality point 6 (at least 3 months of active development): tick only if the
-  first commit is more than 3 months old. Otherwise name the exception that applies, after the
+- Inclusion policy, quality point 6 (at least 6 months of active development in public, as of
+  December 2026; check the live policy): tick only if the source has been public that long. Otherwise name the exception that applies, after the
   box: "The author maintains <other app> on F-Droid: https://f-droid.org/packages/<id>/".
   If no exception applies, do not open the merge request yet (`inclusion-audit.md`).
 - Author notified: "I am the original app author."
