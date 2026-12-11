@@ -22,8 +22,10 @@ Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode and others.
 **Any agent, with the skills CLI** ([skills.sh](https://skills.sh)):
 
 ```bash
-npx skills add RogerioDoCarmo/react-native-fdroid-publish
+npx skills add RogerioDoCarmo/react-native-fdroid-publish -g -a claude-code -y
 ```
+
+Without `-g` it installs into the current folder only. Swap `claude-code` for your agent.
 
 **Claude Code, as a plugin:**
 
@@ -31,6 +33,9 @@ npx skills add RogerioDoCarmo/react-native-fdroid-publish
 /plugin marketplace add RogerioDoCarmo/react-native-fdroid-publish
 /plugin install react-native-fdroid-publish@rogeriodocarmo
 ```
+
+Use one install, not both: a plugin and a skills CLI copy of the same skill load twice. To switch,
+remove the first before adding the second.
 
 **By hand:** copy `skills/react-native-fdroid-publish/` into your agent's skills directory (for
 Claude Code, `~/.claude/skills/` or `.claude/skills/` in a project).
