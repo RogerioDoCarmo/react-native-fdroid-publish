@@ -10,6 +10,7 @@
 //   node glab-fdroid.mjs open-rfp <title> <body.md>
 //   node glab-fdroid.mjs comment-rfp <rfp-iid> <comment.md>
 //   node glab-fdroid.mjs comment-mr <mr-iid> <comment.md>
+//   node glab-fdroid.mjs reply-mr <mr-iid> <discussion-id> <comment.md>   answer inside a reviewer's thread
 //   node glab-fdroid.mjs open-mr <fork-name> <appId> <title> <body.md>
 //   node glab-fdroid.mjs show-mr <mr-iid> <out.md>               the MR description as GitLab stores it
 //   node glab-fdroid.mjs describe-mr <mr-iid> <old.md> <new.md>  replace it, only if it still equals old.md
@@ -187,6 +188,18 @@ const commands = {
       body: text(commentFile),
     });
     console.log(`comment ${n.id} on !${iid}`);
+  },
+
+  // A reviewer's question lives in a thread; a top-level comment answers it out of
+  // context. The discussion id is in the thread's link (#note_...) or in
+  // https://gitlab.com/fdroid/fdroiddata/-/merge_requests/<iid>/discussions.json.
+  async 'reply-mr'(iid, discussionId, commentFile) {
+    await guard('text', commentFile);
+    const n = glab(
+      ['--method', 'POST', `projects/${FDROIDDATA}/merge_requests/${iid}/discussions/${discussionId}/notes`],
+      { body: text(commentFile) },
+    );
+    console.log(`reply ${n.id} in thread ${discussionId} on !${iid}`);
   },
 
   async 'open-mr'(name, appId, title, bodyFile) {

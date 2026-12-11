@@ -100,11 +100,25 @@ node glab-fdroid.mjs open-mr <app>-fdroid-data <applicationId> "New app: <App na
 ```
 
 The live template, filled in from [../templates/merge-request.md](../templates/merge-request.md),
-ending `Closes rfp#<iid>` and `/label ~"New App"`. Replies to reviewers go through
-`comment-mr <mr-iid> reply.md`, which runs the same check.
+ending `Closes rfp#<iid>` and `/label ~"New App"`.
+
 The helper sets: target `fdroid/fdroiddata` `master`, **allow commits from members who can merge**
 (reviewers fix small things themselves), delete the branch on merge, **squash commits** (OmniMorse's
 reviewer asked for it), not a draft.
+
+A reviewer's question or suggestion opens a **thread**; answer it inside that thread, so the answer
+sits under the question it settles:
+
+```bash
+node glab-fdroid.mjs reply-mr <mr-iid> <discussion-id> reply.md
+```
+
+The discussion id is the `id` of the thread in
+`https://gitlab.com/fdroid/fdroiddata/-/merge_requests/<mr-iid>/discussions.json` (a public read;
+the REST discussions endpoint answers 401 without a login). A thread a recipe push already resolved
+still takes replies, and stays resolved. A remark that opens no thread, such as "Please enable
+Squash commits", gets a top-level `comment-mr <mr-iid> reply.md`. Both run the same check as every
+other text.
 
 ### Editing the description later
 
