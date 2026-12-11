@@ -7,20 +7,27 @@ asks for a build flavour without such dependencies when upstream has them.
 
 ## First: is the app old enough?
 
-Quality point 6 of the policy: the app "should have been actively developed for at least 3 months",
-unless it "has been proven to have some users", **the author has been maintaining other apps on
+Quality point 6 of the policy: the app "should have been actively developed for at least 6 months
+in public", unless it "has been proven to have some users", **the author has been maintaining other apps on
 F-Droid**, or it is "developed only for an event". The merge request template tells reviewers to
 "pay special attention" to it, and they do. OmniMorse's merge request was closed at 67 days, with
 its pipeline green.
 
-- Count from the first commit (project sheet). Under 3 months with no exception: do the
+⚠️ **This rule moves.** It read "3 months" when Miroji and OmniMorse were submitted; "in public"
+was added on 1 December 2026 and the minimum rose to **6 months** on 10 December 2026. Read the
+live [policy](https://f-droid.org/docs/Inclusion_Policy/) at audit time and again before the merge
+request goes out, and quote the number it gives that day.
+
+- Count from the day the source became **public** (project sheet), not the first commit: a repo
+  that was private for its first weeks counts from when it was opened. Under 6 months with no
+  exception: do the
   technical work now, and open the merge request only after the date.
 - An exception that applies goes **in the merge request**, beside that checkbox, with a link
   (the author's other app's F-Droid page). OmniMorse qualified through Miroji but never said so.
 - Never argue the "some users" exception from another store's numbers: F-Droid texts name no
   other store (`writing-for-fdroid.md`), and the app is judged on its own there.
 
-**Done when** the date the app turns 3 months old is on the project sheet, and either it has
+**Done when** the date the app reaches 6 months in public is on the project sheet, and either it has
 passed or an exception with its proof is written down.
 
 ## The four classes

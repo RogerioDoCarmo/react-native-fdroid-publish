@@ -18,7 +18,7 @@ anything you could not find as **unknown** and ask the owner.
 | Source repo | `git remote -v` | `https://github.com/owner/app` |
 | Issue tracker / changelog | GitHub issues and releases URLs | |
 | Author name / contact email | the owner. Use the public contact address, not a personal one | |
-| First commit | `git log --reverse --format=%ad --date=short \| head -1` | 2026-08-21: three months fall on 2026-11-21 |
+| Public since | the day the source repository became public: ask the owner. `git log --reverse --format=%ad --date=short \| head -1` and `gh api repos/<owner>/<repo> --jq .created_at` give only the first commit and the creation date | 2026-08-21: six months fall on 2027-02-21 |
 | Owner's apps already on F-Droid | `https://f-droid.org/api/v1/packages/<their other app ids>` | Miroji, `com.rogeriodocarmo.miroji`, 3 versions |
 | Similar apps on F-Droid | `https://search.f-droid.org/?q=<subject>` | Morse, SOS Flashlight, MorseLightCrypt, Morse Trainer |
 | Locales | store listing files, `i18n` folder | en-US, pt-BR, es |
