@@ -133,10 +133,12 @@
   <h2>Install</h2>
   <div class="card">
     <h3>Any agent that reads the Agent Skills format</h3>
-    <pre><code>npx skills add RogerioDoCarmo/react-native-fdroid-publish</code></pre>
+    <pre><code>npx skills add RogerioDoCarmo/react-native-fdroid-publish -g -a claude-code -y</code></pre>
+    <p>Without <code>-g</code> it installs into the current folder only. Swap <code>claude-code</code> for your agent.</p>
     <h3>Claude Code, as a plugin</h3>
     <pre><code>/plugin marketplace add RogerioDoCarmo/react-native-fdroid-publish
 /plugin install react-native-fdroid-publish@rogeriodocarmo</code></pre>
+    <p>Use one install, not both: a plugin and a skills CLI copy of the same skill load twice.</p>
     <p>Then ask your agent: “publish this app on F-Droid”, or “why did the F-Droid pipeline fail?”.</p>
   </div>
 
