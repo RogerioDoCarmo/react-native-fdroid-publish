@@ -48,7 +48,7 @@ ndk: <the NDK version in android/build.gradle, e.g. 27.1.12297006>
 module that pins Java or Kotlin 17 itself disagrees with it. Find them:
 
 ```bash
-grep -lE 'jvmTarget|JavaVersion|jvmToolchain' node_modules/*/android/build.gradle* node_modules/@*/*/android/build.gradle*
+grep -rlE --include=build.gradle --include=build.gradle.kts 'jvmTarget|JavaVersion|jvmToolchain' node_modules
 ```
 
 Seen so far: `@react-native-community/datetimepicker` and `react-native-worklets` (`build.gradle`
