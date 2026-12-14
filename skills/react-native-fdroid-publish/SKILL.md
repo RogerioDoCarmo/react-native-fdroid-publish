@@ -142,8 +142,12 @@ entry in the same merge request.
 
 ### 12. After it is published
 
-Add an F-Droid section to the privacy policy, the F-Droid badge to the mirror's README and the
-project's README, and confirm the next plain release updates the mirror by itself:
-[references/after-publishing.md](references/after-publishing.md).
+A merge is not a release. Track it through F-Droid's build cycle to the package page with the
+public status URLs, and offer the owner a scheduled check instead of promising a date. Once the
+page answers, search the repository for every place that shows a store badge and propose the
+F-Droid badge for each (README, landing page, mirror README, repository description), then add the
+F-Droid section to the privacy policy and confirm the next plain release updates the mirror by
+itself: [references/after-publishing.md](references/after-publishing.md).
 
-**Done when** the app's F-Droid page is live and the next release reached it without manual steps.
+**Done when** the app's F-Droid page is live, the badges the owner approved are in place, and the
+next release reached it without manual steps.

@@ -28,7 +28,7 @@ never have to guess whether a status means "act now".
 | "Can it work with other speech recognise apps?" | the reviewer doubts an anti-feature, or the app's independence from Google | test it with a FOSS recogniser on a phone without Google's services (`inclusion-audit.md`); answer with the result, not the theory |
 | "If you release a new version please update this MR" | a new upstream release must be added as a build entry | add the build entry on the same branch (`recipe.md`) |
 | A question about usefulness, size or a permission | the reviewer is deciding whether to include it | answer plainly; it is not a rejection |
-| Merged | the recipe is in fdroiddata | wait for the next F-Droid index update (a day or two) for the app to appear |
+| Merged | the recipe is in fdroiddata, not yet built or published | track it to the package page and offer a scheduled check ([after-publishing.md](after-publishing.md) section 1). A merge waits for the next build cycle: OmniMorse's started 34 hours after its merge |
 | **Closed** with "Merge Request template is not followed." | the body was not the live template | fetch the live template, fill it in completely, open a new MR from the same branch |
 | **Closed** with "doesn't meet the policy that it needs to be maintained for more than 3 months" | quality point 6, the age gate (`inclusion-audit.md`) | open a new MR after the date, or with the exception stated beside its checkbox. The RFP stays open, the fork branch keeps the recipe, and a green build still counts. An appeal goes to team@f-droid.org |
 | Detailed merge status `mergeable` / `unchecked` | GitLab's own merge check | none; maintainers merge |
@@ -59,7 +59,7 @@ The finding that matters is what is **absent**: no `INTERNET` when the build sho
 | MR open, pipeline running | nothing; failures get fixed on the branch |
 | MR green, no comments | nothing; answer comments when they arrive |
 | New upstream release before merge | a new build entry in the same MR |
-| Merged | add the F-Droid badge and privacy-policy section (`after-publishing.md`) |
+| Merged | track it until the package page is live, then the badges wherever the project shows one, and the privacy-policy section (`after-publishing.md`) |
 
 ## Done
 
