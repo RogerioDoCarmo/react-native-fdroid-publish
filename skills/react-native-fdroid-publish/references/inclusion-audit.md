@@ -45,7 +45,7 @@ Give every native dependency and every network use one of these:
 
 | Look for | Where it hides | Class |
 | --- | --- | --- |
-| `@react-native-firebase/*`, `com.google.firebase`, `google-services` | `package.json`, config plugins, `google-services.json` | remove |
+| the `@react-native-firebase` packages, `com.google.firebase`, `google-services` | `package.json`, config plugins, `google-services.json` | remove |
 | `com.google.android.gms` (Play Services) | transitive, through Expo modules | patch or remove |
 | `com.google.mlkit`, `play-services-code-scanner`, `camera-mlkit-vision` | `expo-camera/android/build.gradle` | patch |
 | `com.android.installreferrer` | `expo-application/android/build.gradle` | patch |
