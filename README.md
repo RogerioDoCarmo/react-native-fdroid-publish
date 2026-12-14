@@ -37,7 +37,7 @@ Without `-g` it installs into the current folder only. Swap `claude-code` for yo
 Use one install, not both: a plugin and a skills CLI copy of the same skill load twice. To switch,
 remove the first before adding the second.
 
-**By hand:** copy `skills/react-native-fdroid-publish/` into your agent's skills directory (for
+**By hand:** copy `plugin/skills/react-native-fdroid-publish/` into your agent's skills directory (for
 Claude Code, `~/.claude/skills/` or `.claude/skills/` in a project).
 
 Then ask your agent something like _"publish this app on F-Droid"_, _"why did the F-Droid pipeline
@@ -46,7 +46,7 @@ fail?"_ or _"what does this RFP status mean?"_.
 ## What's inside
 
 ```text
-skills/react-native-fdroid-publish/
+plugin/skills/react-native-fdroid-publish/
 ├── SKILL.md            the twelve steps, each with a completion criterion
 ├── references/         one file per step: audit, variant, patches, mirror, verification,
 │                       test builds, recipe, GitLab, writing conventions, pipeline failures,
@@ -58,23 +58,9 @@ skills/react-native-fdroid-publish/
 
 ## What it runs and sends
 
-The skill is instructions and templates; your agent runs the commands it describes, in your
-project, with your approval. Specifically:
-
-- **`scripts/glab-fdroid.mjs`** calls `glab api` against gitlab.com with **your own** `glab` login:
-  it forks `fdroid/fdroiddata`, creates a branch and the recipe file in your fork, opens the RFP,
-  comments on it, opens the merge request, and reads pipeline status. It never reads, prints or
-  stores a token. Every public text is shown to you before it is posted, and refused if it drops a
-  line of F-Droid's current template or names another app store.
-- **`glab-fdroid.mjs template` and `check`** download F-Droid's current RFP and merge request
-  templates from gitlab.com (public files, no login) so every text starts from the live version.
-- **`scripts/scan_source.py`** runs F-Droid's own `fdroidserver` scanner on a local directory.
-  Nothing leaves your machine.
-- Read-only status checks may use `curl` against gitlab.com's public API.
-- The templates are files you add to your own repository (a GitHub Actions workflow that pushes a
-  snapshot to a mirror repository you own, with a token you create).
-
-Nothing is sent anywhere else.
+The plugin itself is the [`plugin/`](plugin) folder; its [README](plugin/README.md#what-it-runs-and-sends)
+lists everything it runs, fetches and sends. The rest of this repository (the project page, the
+checks and their tests) is not installed.
 
 ## Requirements
 

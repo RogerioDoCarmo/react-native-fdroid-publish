@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { OTHER_STORES, templateGaps } from '../skills/react-native-fdroid-publish/scripts/text-guards.mjs';
+import { OTHER_STORES, templateGaps } from '../plugin/skills/react-native-fdroid-publish/scripts/text-guards.mjs';
 
 test('names of other stores and platforms are caught', () => {
   for (const text of [
