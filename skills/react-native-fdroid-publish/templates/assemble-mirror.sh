@@ -64,8 +64,11 @@ grep -q "versionCode $version_code$" "$mirror_dir/android/app/build.gradle"
 
 # F-Droid's scanner resolves real paths; pnpm's default layout symlinks every
 # package through node_modules/.pnpm/<name@version_hash>/, which no recipe can
-# name stably. Hoisted gives a flat node_modules with plain paths.
-echo "node-linker=hoisted" > "$mirror_dir/.npmrc"
+# name stably. The owner commits the hoisted node-linker setting in
+# tools/mirror.npmrc (references/build-mirror.md). The mirror is public, so
+# the file holds that setting and no other.
+cp "$source_dir/tools/mirror.npmrc" "$mirror_dir/.npmrc"
+grep -q "^node-linker=hoisted" "$mirror_dir/.npmrc"
 
 # Fastlane: copy a prepared tree, or generate it here from the store listing
 # files (title <= 50, short <= 80, full <= 4000, changelog <= 500 characters).

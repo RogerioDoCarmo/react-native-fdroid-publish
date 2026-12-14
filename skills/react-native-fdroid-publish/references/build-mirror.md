@@ -19,7 +19,7 @@ Bare React Native projects with `android/` committed can skip the mirror (see
 - the generated `android/` project;
 - the JS source, assets, config files and local modules Gradle's bundling step needs;
 - `package.json` and the lockfile, **not** `node_modules`: the recipe installs at build time;
-- `.npmrc` with `node-linker=hoisted`;
+- pnpm's hoisted `node-linker` setting, from a file the owner commits (below);
 - `fastlane/metadata/android/<locale>/`, which F-Droid reads for the listing;
 - `patches/`, `LICENSE`, `PRIVACY.md`.
 
@@ -38,7 +38,7 @@ Start from [../templates/android-mirror.yml](../templates/android-mirror.yml) an
 5. runs `expo prebuild --platform android --no-install` with the variant set;
 6. **refuses to push** when the generated project or the lockfile still names Firebase, GMS,
    ML Kit, the install referrer or `expo-updates`;
-7. assembles the snapshot, sets the real `versionCode`/`versionName`, writes `.npmrc` and Fastlane;
+7. assembles the snapshot, sets the real `versionCode`/`versionName`, copies the owner's `tools/mirror.npmrc` and Fastlane;
 8. `rsync --delete`s it into the mirror, keeping the mirror's `README.md` and `.gitignore`, commits,
    tags, pushes, and prints the **commit hash** in the job summary.
 
@@ -48,7 +48,10 @@ It costs nothing: GitHub-hosted Ubuntu, no binary built, nothing distributed.
 
 - ⚠️ **`node-linker=hoisted`.** F-Droid's scanner resolves real paths; pnpm's default layout puts
   every package under `node_modules/.pnpm/<name@version_hash>/`, which no recipe can name stably
-  (every `scanignore` entry reported "Unused"). Hoisted gives flat, symlink-free paths.
+  (every `scanignore` entry reported "Unused"). Hoisted gives flat, symlink-free paths. The owner
+  adds that one setting to `tools/mirror.npmrc` in the source repo, following pnpm's
+  [node-linker](https://pnpm.io/settings#node-linker) instructions; the assemble script copies it
+  into the mirror and stops without it. Only that setting goes in the file: it is published.
 - ⚠️ **`versionCode` from the tag.** Outside EAS, prebuild writes a placeholder `versionCode 1`.
   Rule: `major*10000 + minor*100 + patch` (`v1.3.1` → `10301`); minor and patch must stay below
   100. A `-prerelease` tag is refused: F-Droid would publish it as the real version.
@@ -107,7 +110,7 @@ test every locale against them.
 git clone --depth 1 https://github.com/<owner>/<app>-android /tmp/m && cd /tmp/m
 git rev-parse HEAD; git rev-parse 'vX.Y.Z^{commit}'           # the same hash, the one for the recipe
 grep -n 'versionCode\|versionName' android/app/build.gradle
-cat .npmrc; node -p "require('./package.json').expo.autolinking"
+cat .npmrc; grep -A3 '"autolinking"' package.json
 grep -nE 'firebase|expo-updates|mlkit|installreferrer' package.json pnpm-lock.yaml || echo clean
 ls fastlane/metadata/android/
 ```
