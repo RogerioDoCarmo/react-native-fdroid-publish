@@ -137,16 +137,20 @@ jobs:
           token: ${{ secrets.<APP>_ANDROID_TOKEN }}
           path: dest
 
-      # README.md and .gitignore belong to the mirror. Old changelogs stay:
+      # README.md, .gitignore and .npmrc belong to the mirror. Old changelogs stay:
       # F-Droid keeps showing them for the versions they describe.
       - name: Sync snapshot into the mirror
         run: |
           set -euo pipefail
           rsync -a --delete \
-            --exclude='.git' --exclude='README.md' --exclude='.gitignore' \
+            --exclude='.git' --exclude='README.md' --exclude='.gitignore' --exclude='.npmrc' \
             --exclude='fastlane/metadata/android/*/changelogs/' \
             mirror/ dest/
           if [ -d mirror/fastlane ]; then rsync -a mirror/fastlane/ dest/fastlane/; fi
+          if ! grep -q '^node-linker=hoisted' dest/.npmrc; then
+            echo "::error::The mirror repository lacks the hoisted node-linker setting (build-mirror.md)."
+            exit 1
+          fi
 
       - name: Commit, tag and push
         working-directory: dest
