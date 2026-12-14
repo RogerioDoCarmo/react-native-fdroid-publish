@@ -1,3 +1,12 @@
+# expo-camera without ML Kit
+
+Removes Google ML Kit and the code scanner from expo-camera 57.0.4 (SDK 57). The barcode scanner functions reject instead.
+
+Save the diff below as `patches/expo-camera-remove-google-mlkit.patch` in the app's source repository, then apply it from
+the recipe's `init` step ([../../references/native-patches.md](../../references/native-patches.md)).
+A patch fits only the module version it was made from: regenerate it after an Expo upgrade.
+
+```diff
 diff -ruN a/build.gradle b/build.gradle
 --- a/build.gradle	2026-10-22 12:35:32.496883800 -0300
 +++ b/build.gradle	2026-10-22 12:36:41.320916400 -0300
@@ -517,3 +526,4 @@ diff -ruN a/src/main/java/expo/modules/camera/records/CameraRecords.kt b/src/mai
  enum class CameraType(val value: String) : Enumerable {
    FRONT("front"),
    BACK("back");
+```

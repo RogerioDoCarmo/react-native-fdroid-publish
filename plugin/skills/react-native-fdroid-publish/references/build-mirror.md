@@ -28,7 +28,7 @@ Tests, stories and local Gradle state stay out: a tree the scanner reads should 
 ## The workflow
 
 Start from [../templates/android-mirror.yml](../templates/android-mirror.yml) and
-[../templates/assemble-mirror.sh](../templates/assemble-mirror.sh). In order, it:
+[../templates/assemble-mirror.md](../templates/assemble-mirror.md). In order, it:
 
 1. checks out the **release tag** (the variant and the patches belong to that tag's lockfile);
 2. derives `versionName` and `versionCode` from the tag and refuses a mismatch with `app.json`;

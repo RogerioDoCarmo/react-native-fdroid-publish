@@ -80,7 +80,7 @@ Referrer) are patched at build time: [references/native-patches.md](references/n
 An Expo app has no committed `android/`. A CI workflow regenerates a plain-Gradle snapshot into a
 separate public repo on each release: [references/build-mirror.md](references/build-mirror.md),
 starting from [templates/android-mirror.yml](templates/android-mirror.yml) and
-[templates/assemble-mirror.sh](templates/assemble-mirror.sh).
+[templates/assemble-mirror.md](templates/assemble-mirror.md).
 
 **Done when** a mirror run is green and a fresh clone of the mirror shows the real `versionCode`,
 `node-linker=hoisted`, `buildFromSource: [".*"]`, Fastlane metadata, and none of the removed

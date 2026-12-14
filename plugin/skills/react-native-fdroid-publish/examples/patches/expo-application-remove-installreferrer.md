@@ -1,3 +1,12 @@
+# expo-application without Install Referrer
+
+Removes the Install Referrer library from expo-application 57.0 (SDK 57). `getInstallReferrerAsync` rejects instead.
+
+Save the diff below as `patches/expo-application-remove-installreferrer.patch` in the app's source repository, then apply it from
+the recipe's `init` step ([../../references/native-patches.md](../../references/native-patches.md)).
+A patch fits only the module version it was made from: regenerate it after an Expo upgrade.
+
+```diff
 diff -ruN a/build.gradle b/build.gradle
 --- a/build.gradle	2026-10-22 12:38:28.825217400 -0300
 +++ b/build.gradle	2026-10-22 12:38:29.872774600 -0300
@@ -81,3 +90,4 @@ diff -ruN a/src/main/java/expo/modules/application/ApplicationModule.kt b/src/ma
      }
    }
  
+```
