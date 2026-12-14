@@ -7,6 +7,8 @@
 //   - files stay under the plugin directory's limits (256 KiB, portable names);
 //   - no package launcher (npx, bunx, pnpm dlx, yarn dlx, uvx) in skill files,
 //     which the Claude plugin directory treats as an unpinned download;
+//   - no bundled image named in code: the plugin directory refuses an image
+//     whose file name appears in backticks, a code block or a script;
 //   - no other store or platform named in templates/, the texts that reach
 //     F-Droid (the rule in text-guards.mjs, which glab-fdroid.mjs applies before posting).
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
@@ -66,6 +68,15 @@ for (const file of files.filter((f) => f.includes(`${sep}skills${sep}`))) {
   const text = readFileSync(file, 'utf8');
   const launcher = /(^|[\s`(])(npx|bunx|uvx|pnpm dlx|yarn dlx)\s/m.exec(text);
   if (launcher) fail(file, `uses the package launcher "${launcher[2]}"`);
+}
+
+const images = files.filter((f) => /\.(png|jpe?g|gif|webp)$/i.test(f)).map((f) => f.split(sep).pop());
+for (const file of files.filter((f) => /\.(md|mjs|js|py|sh|ya?ml|json|html)$/.test(f))) {
+  const text = readFileSync(file, 'utf8');
+  const code = file.endsWith('.md') ? (text.match(/```[\s\S]*?```|`[^`\n]+`/g) ?? []).join('\n') : text;
+  for (const image of images.filter((i) => code.includes(i))) {
+    fail(file, `names the bundled image ${image} in code; the plugin directory refuses that`);
+  }
 }
 
 for (const file of files.filter((f) => f.includes(`${sep}templates${sep}`))) {
