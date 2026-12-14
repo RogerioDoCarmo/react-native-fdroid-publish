@@ -76,8 +76,9 @@ It costs nothing: GitHub-hosted Ubuntu, no binary built, nothing distributed.
 ## Fastlane
 
 Path: `fastlane/metadata/android/<locale>/` with `title.txt` (≤ 50), `short_description.txt`
-(≤ 80), `full_description.txt` (≤ 4000), `changelogs/<versionCode>.txt` (≤ 500), and
-`images/icon.png`, `images/featureGraphic.png`, `images/phoneScreenshots/*.png`. Limits are from
+(≤ 80), `full_description.txt` (≤ 4000), `changelogs/<versionCode>.txt` (≤ 500), and an `images/` folder holding the
+icon, the feature graphic and a `phoneScreenshots/` folder, all PNG, under the file names F-Droid's
+page gives. Limits are from
 F-Droid's [descriptions page](https://f-droid.org/docs/All_About_Descriptions_Graphics_and_Screenshots/);
 test every locale against them.
 
