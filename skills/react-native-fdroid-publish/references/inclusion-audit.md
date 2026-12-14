@@ -56,8 +56,7 @@ Give every native dependency and every network use one of these:
 | `INTERNET`, `ACCESS_NETWORK_STATE` | React Native's core manifest adds `INTERNET` for the Metro dev server | strip in the release manifest when nothing needs it |
 
 ⚠️ **Search the dependency tree, not just `package.json`.** Run `grep -rE
-'firebase|gms|mlkit|installreferrer' node_modules/*/android/build.gradle
-node_modules/@*/*/android/build.gradle` and read every hit. Miroji's only problem, ML Kit, came in
+--include=build.gradle 'firebase|gms|mlkit|installreferrer' node_modules` and read every hit. Miroji's only problem, ML Kit, came in
 through `expo-camera`, which the app used only for the front-camera preview.
 
 ⚠️ **A compile-only switch is not removal.** Expo SDK 57 added
