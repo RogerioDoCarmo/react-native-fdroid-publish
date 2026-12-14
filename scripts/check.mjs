@@ -8,7 +8,8 @@
 //   - no package launcher (npx, bunx, pnpm dlx, yarn dlx, uvx) in skill files,
 //     which the Claude plugin directory treats as an unpinned download;
 //   - no bundled image named in code: the plugin directory refuses an image
-//     whose file name appears in backticks, a code block or a script;
+//     whose file name, or a path ending in a bare *, appears in backticks, a
+//     code block or a script;
 //   - no other store or platform named in templates/, the texts that reach
 //     F-Droid (the rule in text-guards.mjs, which glab-fdroid.mjs applies before posting).
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
@@ -76,7 +77,10 @@ for (const file of files.filter((f) => /\.(md|mjs|js|py|sh|ya?ml|json|html)$/.te
   const code = file.endsWith('.md') ? (text.match(/```[\s\S]*?```|`[^`\n]+`/g) ?? []).join('\n') : text;
   for (const image of images.filter((i) => code.includes(i))) {
     fail(file, `names the bundled image ${image} in code; the plugin directory refuses that`);
-  }
+  }  // A path ending in a bare * matches any file, the icon included: the directory
+  // refused @react-native-firebase/* on these grounds (0.3.12).
+  const wildcard = /\/\*(?=$|[\s'"`),\]])/m.exec(code);
+  if (images.length > 0 && wildcard && file.endsWith('.md') && file.includes(`${sep}skills${sep}`)) fail(file, 'a path in code ends in a bare *, which could name the bundled image');
 }
 
 for (const file of files.filter((f) => f.includes(`${sep}templates${sep}`))) {
