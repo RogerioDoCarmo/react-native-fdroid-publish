@@ -13,12 +13,15 @@ init:
 
 The patch files live in the source repo (`patches/`) and are copied into the mirror.
 
+The examples below are Markdown files, each holding one diff in a fenced block: save that block
+as the `.patch` file in the app's `patches/` folder.
+
 ## Known patches
 
 | Module | Removes | Proven on | Example |
 | --- | --- | --- | --- |
-| `expo-camera` | `play-services-code-scanner`, `mlkit:barcode-scanning`, `camera-mlkit-vision`, the ML Kit manifest hint, the two ML Kit-only files; stubs `BarcodeAnalyzer`, inlines `Barcode.FORMAT_*`, turns the scanner functions into rejections | expo-camera 17.0 (SDK 54) and 57.0 (SDK 57) | [../examples/patches/expo-camera-remove-google-mlkit.patch](../examples/patches/expo-camera-remove-google-mlkit.patch) (57.0.4) |
-| `expo-application` | `com.android.installreferrer:installreferrer`; `getInstallReferrerAsync` rejects | expo-application 57.0 (SDK 57) | [../examples/patches/expo-application-remove-installreferrer.patch](../examples/patches/expo-application-remove-installreferrer.patch) |
+| `expo-camera` | `play-services-code-scanner`, `mlkit:barcode-scanning`, `camera-mlkit-vision`, the ML Kit manifest hint, the two ML Kit-only files; stubs `BarcodeAnalyzer`, inlines `Barcode.FORMAT_*`, turns the scanner functions into rejections | expo-camera 17.0 (SDK 54) and 57.0 (SDK 57) | [expo-camera-remove-google-mlkit](../examples/patches/expo-camera-remove-google-mlkit.md) (57.0.4) |
+| `expo-application` | `com.android.installreferrer:installreferrer`; `getInstallReferrerAsync` rejects | expo-application 57.0 (SDK 57) | [expo-application-remove-installreferrer](../examples/patches/expo-application-remove-installreferrer.md) |
 
 Alternatives without a patch file, from F-Droid's own `templates/build-react-native.yml`: `sed`
 lines in `prebuild`, for example `sed -i -e '/installreferrer/d'

@@ -24,7 +24,8 @@ jobs:
         run: |
           node --check plugin/skills/react-native-fdroid-publish/scripts/glab-fdroid.mjs
           python3 -m py_compile plugin/skills/react-native-fdroid-publish/scripts/scan_source.py
-          bash -n plugin/skills/react-native-fdroid-publish/templates/assemble-mirror.sh
+          # templates/assemble-mirror.md holds the script in its one bash block
+          sed -n '/^```bash$/,/^```$/p' plugin/skills/react-native-fdroid-publish/templates/assemble-mirror.md | sed '1d;$d' | bash -n
       - name: Templates parse as YAML
         run: |
           python3 - <<'PY'

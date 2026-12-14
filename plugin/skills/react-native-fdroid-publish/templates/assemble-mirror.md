@@ -1,3 +1,10 @@
+# The mirror's assemble script
+
+Save the block below as `tools/assemble-mirror.sh` in the app's source repository; the mirror
+workflow ([android-mirror.yml](android-mirror.yml)) runs it from there.
+[../references/build-mirror.md](../references/build-mirror.md) explains each step.
+
+```bash
 #!/usr/bin/env bash
 # Copies a prepared source tree into a build-only snapshot for F-Droid.
 #
@@ -71,3 +78,4 @@ grep -q "versionCode $version_code$" "$mirror_dir/android/app/build.gradle"
 if [ -d "$source_dir/fastlane" ]; then
   cp -R "$source_dir/fastlane" "$mirror_dir/fastlane"
 fi
+```
