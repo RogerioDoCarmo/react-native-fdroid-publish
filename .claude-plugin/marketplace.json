@@ -8,9 +8,9 @@
   "plugins": [
     {
       "name": "react-native-fdroid-publish",
-      "source": "./",
+      "source": "./plugin",
       "description": "Publish a React Native or Expo Android app on F-Droid end to end, GitLab submission and review included.",
-      "version": "0.3.14"
+      "version": "0.3.15"
     }
   ]
 }

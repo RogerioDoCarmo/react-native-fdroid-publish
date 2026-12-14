@@ -14,7 +14,7 @@
 //     F-Droid (the rule in text-guards.mjs, which glab-fdroid.mjs applies before posting).
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
-import { OTHER_STORES } from '../skills/react-native-fdroid-publish/scripts/text-guards.mjs';
+import { OTHER_STORES } from '../plugin/skills/react-native-fdroid-publish/scripts/text-guards.mjs';
 
 const root = resolve(dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const problems = [];
@@ -88,7 +88,7 @@ for (const file of files.filter((f) => f.includes(`${sep}templates${sep}`))) {
   if (store) fail(file, `names "${store[0]}"; F-Droid texts never name another store`);
 }
 
-const plugin = JSON.parse(readFileSync(join(root, '.claude-plugin/plugin.json'), 'utf8'));
+const plugin = JSON.parse(readFileSync(join(root, 'plugin/.claude-plugin/plugin.json'), 'utf8'));
 const market = JSON.parse(readFileSync(join(root, '.claude-plugin/marketplace.json'), 'utf8'));
 const listed = market.plugins.find((p) => p.name === plugin.name);
 if (!listed) fail(join(root, '.claude-plugin/marketplace.json'), `does not list ${plugin.name}`);
