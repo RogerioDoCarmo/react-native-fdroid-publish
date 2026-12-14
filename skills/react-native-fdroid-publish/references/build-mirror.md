@@ -19,7 +19,7 @@ Bare React Native projects with `android/` committed can skip the mirror (see
 - the generated `android/` project;
 - the JS source, assets, config files and local modules Gradle's bundling step needs;
 - `package.json` and the lockfile, **not** `node_modules`: the recipe installs at build time;
-- pnpm's hoisted `node-linker` setting, from a file the owner commits (below);
+- pnpm's hoisted `node-linker` setting, in the mirror's own settings file (below);
 - `fastlane/metadata/android/<locale>/`, which F-Droid reads for the listing;
 - `patches/`, `LICENSE`, `PRIVACY.md`.
 
@@ -38,8 +38,8 @@ Start from [../templates/android-mirror.yml](../templates/android-mirror.yml) an
 5. runs `expo prebuild --platform android --no-install` with the variant set;
 6. **refuses to push** when the generated project or the lockfile still names Firebase, GMS,
    ML Kit, the install referrer or `expo-updates`;
-7. assembles the snapshot, sets the real `versionCode`/`versionName`, copies the owner's `tools/mirror.npmrc` and Fastlane;
-8. `rsync --delete`s it into the mirror, keeping the mirror's `README.md` and `.gitignore`, commits,
+7. assembles the snapshot, sets the real `versionCode`/`versionName` and copies Fastlane;
+8. `rsync --delete`s it into the mirror, keeping the mirror's own files (readme, ignore list, pnpm settings), commits,
    tags, pushes, and prints the **commit hash** in the job summary.
 
 It costs nothing: GitHub-hosted Ubuntu, no binary built, nothing distributed.
@@ -48,10 +48,10 @@ It costs nothing: GitHub-hosted Ubuntu, no binary built, nothing distributed.
 
 - ⚠️ **`node-linker=hoisted`.** F-Droid's scanner resolves real paths; pnpm's default layout puts
   every package under `node_modules/.pnpm/<name@version_hash>/`, which no recipe can name stably
-  (every `scanignore` entry reported "Unused"). Hoisted gives flat, symlink-free paths. The owner
-  adds that one setting to `tools/mirror.npmrc` in the source repo, following pnpm's
-  [node-linker](https://pnpm.io/settings#node-linker) instructions; the assemble script copies it
-  into the mirror and stops without it. Only that setting goes in the file: it is published.
+  (every `scanignore` entry reported "Unused"). Hoisted gives flat, symlink-free paths. The setting
+  lives in the mirror repository itself, committed once by the owner as in pnpm's
+  [node-linker](https://pnpm.io/settings#node-linker) instructions; the sync keeps it and stops
+  without it. The mirror is public, so that file holds this setting and no other.
 - ⚠️ **`versionCode` from the tag.** Outside EAS, prebuild writes a placeholder `versionCode 1`.
   Rule: `major*10000 + minor*100 + patch` (`v1.3.1` → `10301`); minor and patch must stay below
   100. A `-prerelease` tag is refused: F-Droid would publish it as the real version.
@@ -98,7 +98,8 @@ test every locale against them.
 ## The mirror repo and its token (owner's steps)
 
 1. Create `<owner>/<app>-android`: public, `main` branch, a `README.md` stating it is generated and
-   not to be edited, a `.gitignore`. The sync leaves those two alone.
+   not to be edited, a `.gitignore`, and pnpm's hoisted `node-linker` setting (above). The sync
+   leaves those three alone.
 2. Create a **fine-grained personal access token** with **Contents: read and write** on the mirror
    repo only, and store it as a secret in the source repo (`gh secret set <APP>_ANDROID_TOKEN`).
    The token is typed by the owner; check the secret exists by name with `gh secret list`.

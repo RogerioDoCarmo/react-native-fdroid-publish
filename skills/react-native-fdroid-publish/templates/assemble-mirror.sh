@@ -62,13 +62,9 @@ sed -i "s/versionCode [0-9][0-9]*/versionCode $version_code/" "$mirror_dir/andro
 sed -i "s/versionName \"[^\"]*\"/versionName \"$version_name\"/" "$mirror_dir/android/app/build.gradle"
 grep -q "versionCode $version_code$" "$mirror_dir/android/app/build.gradle"
 
-# F-Droid's scanner resolves real paths; pnpm's default layout symlinks every
-# package through node_modules/.pnpm/<name@version_hash>/, which no recipe can
-# name stably. The owner commits the hoisted node-linker setting in
-# tools/mirror.npmrc (references/build-mirror.md). The mirror is public, so
-# the file holds that setting and no other.
-cp "$source_dir/tools/mirror.npmrc" "$mirror_dir/.npmrc"
-grep -q "^node-linker=hoisted" "$mirror_dir/.npmrc"
+# The mirror's own pnpm settings file is not written here: the owner commits
+# it to the mirror repository once, and the sync keeps it
+# (references/build-mirror.md).
 
 # Fastlane: copy a prepared tree, or generate it here from the store listing
 # files (title <= 50, short <= 80, full <= 4000, changelog <= 500 characters).
