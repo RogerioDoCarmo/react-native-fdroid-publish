@@ -19,7 +19,8 @@ Every URL here is public; none needs a GitLab login.
 ⚠️ **Do not promise "a day or two".** A cycle builds the fdroiddata commit it started from. A merge
 that lands during a cycle waits for the next one. OmniMorse merged on 12 December 2026 at 12:51
 UTC, while a cycle that had started on 10 December was still running. The cycle that included the
-merge started 34 hours after the merge, and builds were still under way two days after the merge.
+merge started 34 hours after the merge, and the app reached F-Droid's index on 16 December at
+16:16 UTC: 4 days and 3½ hours after the merge.
 Read the timestamps; report the stage reached, not a date.
 
 A version in `failedBuilds`, or a build log that ends in an error, needs a fix through a new
