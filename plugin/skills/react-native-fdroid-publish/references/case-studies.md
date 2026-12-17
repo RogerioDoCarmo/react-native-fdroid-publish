@@ -16,7 +16,7 @@ author; both use a build mirror.
 | Mirror packaging | patches from `main`, Fastlane hand-written | everything from the tag, Fastlane generated, a guard step refusing proprietary references |
 | Pipeline failures | "user not verified"; JDK 21 (`jvmTarget` seds); `subdir`/`output` | CMake 3.31.6 missing (fixed with Debian's `cmake ninja-build`) |
 | Reviewer questions | summary/description in recipe; tag instead of hash; Node from Debian; JDK 21; `subdir`; category; size; usefulness; INTERNET | "add icon, pics, txt" (Fastlane not seen in the source repo); RFP description edited to drop the other-store link; on !57837, "Squash commits", a suggestion deleting `NonFreeNet`, and "Can it work with other speech recognise apps?" (it could not on a de-Googled phone: a bug, fixed upstream) |
-| Outcome | merged at about 2½ months after the first commit | **closed** at 67 days: old MR template, under 3 months; reopened as !57837 with the live template after the 3 months |
+| Outcome | merged at about 2½ months after the first commit | **closed** at 67 days: old MR template, under 3 months; reopened as !57837 with the live template after the 3 months; merged 12 Dec 2026, live on F-Droid 4 days later |
 
 ## Miroji's review, in order (!43165)
 
@@ -60,3 +60,12 @@ Every one of these is pre-empted in this skill's recipe template and texts.
 10. Fixes, all now in this skill: Fastlane generated into the source repo too; templates fetched
     live and checked before posting; no other store named anywhere; the age gate checked before
     any work starts.
+11. !57837, opened from the live template after the 3 months, went green and drew three review
+    points (the "Reviewer questions" row above). The last open question before the merge was answered
+    by someone outside the project: a community member installed the APK from the merge request's
+    pipeline on their own phone, reported that it installed, launched and translated both ways, and
+    linsui merged twelve hours later, on 12 December 2026 at 12:51 UTC.
+12. The page went live on 16 December 2026: F-Droid's index added 0.3.13 (313) at 16:16 UTC, 4 days
+    and 3½ hours after the merge. The merge had landed during a build cycle that started on
+    10 December, so it waited for the next one, which started 34 hours after the merge. See
+    [after-publishing.md](after-publishing.md).
