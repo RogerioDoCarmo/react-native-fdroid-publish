@@ -68,7 +68,10 @@ The usual places:
 **The badge itself:**
 
 - Official artwork: `https://f-droid.org/badge/get-it-on.png`. Localized versions use the
-  language code alone, `get-it-on-<lang>.png`: `-pt` and `-es` exist, `-pt-BR` answers 404.
+  language code, `get-it-on-<lang>.png` (`-pt`, `-es`), and regional versions add the region in
+  lower case after a hyphen (`-pt-br`, `-es-419`). `-pt-BR` and `-pt_BR` answer 404, and some regional
+  files are the same image as the bare language. Both `f-droid.org/badge/` and
+  `fdroid.gitlab.io/artwork/badge/` serve the same names, and there is no published list.
   Check each one with `curl` before using it.
 - Commit a copy beside the project's other badges rather than hotlinking it from a README.
 - Link it to `https://f-droid.org/packages/<applicationId>/`, alt text "Get it on F-Droid".
