@@ -13,6 +13,7 @@ merge request template, and an app under three months old). Every rule in it cam
 those two, and the skill says which.
 
 Page: <https://rogeriodocarmo.github.io/react-native-fdroid-publish/>
+On skills.sh: <https://www.skills.sh/rogeriodocarmo/react-native-fdroid-publish/react-native-fdroid-publish>
 
 ## Install
 
