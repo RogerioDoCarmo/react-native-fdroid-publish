@@ -4,9 +4,10 @@ name: Mirror Android Build
 # <owner>/<app>-android on each release, for F-Droid to build from.
 # references/build-mirror.md explains every step.
 #
-# Replace: <owner>, <app>, <APP>_ANDROID_TOKEN, and the variant lines
-# (marked VARIANT) if the project has an F-Droid build variant; delete them
-# otherwise. Uses pnpm; swap the install/remove commands for npm or yarn.
+# Replace: <owner>, <app>, <APP>_ANDROID_TOKEN, FDROID_EXCLUDED, FDROID_PATCHES,
+# and the variant lines (marked VARIANT) if the project has an F-Droid build
+# variant; delete them otherwise. Uses pnpm; swap the install/remove commands
+# for npm or yarn.
 #
 # Costs nothing: GitHub-hosted Ubuntu, no binary built, nothing distributed.
 
@@ -32,6 +33,13 @@ jobs:
     runs-on: ubuntu-latest
     env:
       TAG: ${{ github.event.inputs.tag || github.event.release.tag_name }}
+      # Packages the F-Droid source leaves out: the variant's (Firebase,
+      # expo-updates) and dev-only ones in dependencies (expo-dev-client).
+      # List only what package.json has; pnpm remove refuses a missing name.
+      FDROID_EXCLUDED: expo-dev-client <package> <package>
+      # "<package> <patch file>" per line, the same patches as the recipe's init.
+      FDROID_PATCHES: |
+        expo-camera patches/expo-camera-remove-google-mlkit.patch
     steps:
       - name: Checkout source at release tag
         uses: actions/checkout@v7
@@ -77,11 +85,11 @@ jobs:
         working-directory: source
         run: pnpm install --frozen-lockfile
 
-      # VARIANT: uninstall, not just unlink, so the mirrored package.json and
-      # lockfile never name them. List them from the project's variant table.
+      # Uninstall, not just unlink, so the mirrored package.json and lockfile
+      # never name them.
       - name: Remove what the F-Droid build leaves out
         working-directory: source
-        run: pnpm remove <package> <package>
+        run: pnpm remove $FDROID_EXCLUDED
 
       - name: Mark package.json and app.json for the F-Droid build
         working-directory: source
@@ -119,10 +127,6 @@ jobs:
             echo "::error::The generated Android project references proprietary code. See the lines above."
             exit 1
           fi
-          if grep -nE 'react-native-firebase|expo-updates@' pnpm-lock.yaml; then
-            echo "::error::The lockfile still names an excluded package."
-            exit 1
-          fi
 
       - name: Assemble build-only snapshot
         run: |
@@ -151,6 +155,41 @@ jobs:
             echo "::error::The mirror repository lacks the hoisted node-linker setting (build-mirror.md)."
             exit 1
           fi
+
+      # F-Droid's scanner reads every build.gradle under node_modules, debug-only
+      # dependencies included, and the recipe's `scandelete: node_modules`
+      # deletes a flagged one, which breaks the build days later on F-Droid's
+      # server. expo-dev-launcher (through expo-dev-client) names Play Services
+      # and ML Kit that way. So install a scratch copy of the mirror exactly as
+      # the recipe's init does, never pushed, and refuse any excluded package
+      # left in the lockfile and any non-free Maven group in an installed
+      # package's own android/ build file (example apps and symlinks skipped).
+      - name: Install and patch as F-Droid does, then scan
+        run: |
+          set -euo pipefail
+          rsync -a --exclude='.git' dest/ fdroid-install/
+          cd fdroid-install
+          pnpm install --frozen-lockfile --prod
+          while read -r pkg file; do
+            [ -n "$pkg" ] || continue
+            patch -p1 -d "node_modules/$pkg/android" < "$file"
+          done <<< "$FDROID_PATCHES"
+          failed=0
+          for name in $FDROID_EXCLUDED; do
+            if grep -nE "^ +'?${name//./\\.}(@|'?:)" pnpm-lock.yaml; then
+              echo "::error::pnpm-lock.yaml still names $name."
+              failed=1
+            fi
+          done
+          if find node_modules -regextype posix-extended -type f \
+              \( -name build.gradle -o -name build.gradle.kts \) \
+              -regex '(.*/)?node_modules/(@[^/]+/)?[^/@][^/]*/android/.*' -print0 \
+            | xargs -0 -r grep -nHiE 'com\.google\.android\.gms|com\.google\.firebase|com\.google\.mlkit|com\.google\.android\.play|com\.android\.installreferrer|crashlytics'; then
+            echo "::error::An installed package's Android build file names a non-free library. F-Droid's scanner would flag it."
+            failed=1
+          fi
+          [ "$failed" = 0 ] && echo "Lockfile and installed Android modules are clean."
+          exit "$failed"
 
       - name: Commit, tag and push
         working-directory: dest

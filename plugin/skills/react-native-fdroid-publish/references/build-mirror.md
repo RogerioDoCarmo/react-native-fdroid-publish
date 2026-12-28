@@ -32,15 +32,21 @@ Start from [../templates/android-mirror.yml](../templates/android-mirror.yml) an
 
 1. checks out the **release tag** (the variant and the patches belong to that tag's lockfile);
 2. derives `versionName` and `versionCode` from the tag and refuses a mismatch with `app.json`;
-3. installs, then `pnpm remove`s the variant's excluded packages (so the lockfile drops them);
+3. installs, then `pnpm remove`s the excluded packages, the variant's and dev-only ones such as
+   `expo-dev-client` (so the lockfile drops them);
 4. writes the variant into `package.json`, adds `buildFromSource: [".*"]`, drops the `prepare`
    script (husky), strips `updates`/`runtimeVersion` from `app.json`;
 5. runs `expo prebuild --platform android --no-install` with the variant set;
-6. **refuses to push** when the generated project or the lockfile still names Firebase, GMS,
-   ML Kit, the install referrer or `expo-updates`;
+6. **refuses to push** when the generated project still names Firebase, GMS, ML Kit, the install
+   referrer or `expo-updates`;
 7. assembles the snapshot, sets the real `versionCode`/`versionName` and copies Fastlane;
-8. `rsync --delete`s it into the mirror, keeping the mirror's own files (readme, ignore list, pnpm settings), commits,
-   tags, pushes, and prints the **commit hash** in the job summary.
+8. `rsync --delete`s it into the mirror, keeping the mirror's own files (readme, ignore list, pnpm
+   settings);
+9. **installs a scratch copy as the recipe's `init` does** (`--frozen-lockfile --prod`, hoisted,
+   the same patches) and refuses to push when the lockfile still names an excluded package, or
+   when an installed package's own `android/` build file names Play Services, Firebase,
+   Crashlytics, ML Kit, Play Core or the install referrer;
+10. commits, tags, pushes, and prints the **commit hash** in the job summary.
 
 It costs nothing: GitHub-hosted Ubuntu, no binary built, nothing distributed.
 
@@ -52,6 +58,16 @@ It costs nothing: GitHub-hosted Ubuntu, no binary built, nothing distributed.
   lives in the mirror repository itself, committed once by the owner as in pnpm's
   [node-linker](https://pnpm.io/settings#node-linker) instructions; the sync keeps it and stops
   without it. The mirror is public, so that file holds this setting and no other.
+- ⚠️ **Scan what F-Droid installs, not only the generated project.** The generated `android/`
+  shows what the app links; F-Droid's scanner reads every `build.gradle` under `node_modules`,
+  debug-only dependencies included, and `scandelete` turns a finding there into a build that fails
+  days later on F-Droid's server. OmniMorse's first guard grepped `android/` and the lockfile only,
+  and missed `expo-dev-launcher` (`inclusion-audit.md`). The install-and-scan step runs in a scratch
+  copy that is never pushed, reads only each package's own `android/` folder (example apps are
+  skipped, symlinks are not followed), and matches lockfile keys at the start of a line, so
+  `expo-dev-client-components` is not taken for `expo-dev-client`. It also catches a patch an Expo
+  upgrade broke, in the mirror run instead of on F-Droid. Keep its patch list in step with the
+  recipe's `init`.
 - ⚠️ **`versionCode` from the tag.** Outside EAS, prebuild writes a placeholder `versionCode 1`.
   Rule: `major*10000 + minor*100 + patch` (`v1.3.1` → `10301`); minor and patch must stay below
   100. A `-prerelease` tag is refused: F-Droid would publish it as the real version.
@@ -113,7 +129,7 @@ git clone --depth 1 https://github.com/<owner>/<app>-android /tmp/m && cd /tmp/m
 git rev-parse HEAD; git rev-parse 'vX.Y.Z^{commit}'           # the same hash, the one for the recipe
 grep -n 'versionCode\|versionName' android/app/build.gradle
 cat .npmrc; grep -A3 '"autolinking"' package.json
-grep -nE 'firebase|expo-updates|mlkit|installreferrer' package.json pnpm-lock.yaml || echo clean
+grep -nE 'firebase|expo-updates|expo-dev-client|mlkit|installreferrer' package.json pnpm-lock.yaml || echo clean
 ls fastlane/metadata/android/
 ```
 

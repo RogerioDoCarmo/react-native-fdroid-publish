@@ -84,8 +84,10 @@ starting from [templates/android-mirror.yml](templates/android-mirror.yml) and
 
 **Done when** a mirror run is green and a fresh clone of the mirror shows the real `versionCode`,
 `node-linker=hoisted`, `buildFromSource: [".*"]`, Fastlane metadata, and none of the removed
-packages in `package.json` or the lockfile, and the source repository holds a generated copy of
-the same Fastlane tree, guarded by a test.
+packages in `package.json` or the lockfile; the run's install-and-scan step passes (no excluded
+package in the lockfile, no non-free Maven group in an installed package's `android/` build file,
+debug-only lines included); and the source repository holds a generated copy of the same Fastlane
+tree, guarded by a test.
 
 ### 6. Verify locally
 
