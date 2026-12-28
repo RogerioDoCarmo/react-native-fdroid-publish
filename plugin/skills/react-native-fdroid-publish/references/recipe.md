@@ -64,10 +64,11 @@ format accepts (Miroji: `pnpm@10`; OmniMorse: `pnpm@10.4.1`).
 
 ⚠️ **Dev-only packages.** `--prod` skips `devDependencies` only. `expo-dev-client` sits in
 `dependencies`, and its launcher names Play Services and ML Kit in a debug-only Gradle line the
-scanner still reads (`inclusion-audit.md`). Remove it in the mirror with the other excluded
-packages, so the mirrored lockfile never names it and `init` needs no extra line. Miroji removed it
-in `init` with `pnpm remove expo-dev-client`; that works, but the mirror then publishes a lockfile
-the recipe has to correct.
+scanner still reads (`inclusion-audit.md`). Uninstall it in the mirror before prebuild, with the
+other excluded packages, so the mirrored lockfile never names it and `init` needs no extra line.
+Miroji removed it in `init` with `pnpm remove expo-dev-client`; that builds, but the mirror then
+publishes a lockfile the recipe has to correct, and its prebuilt `android/` keeps the
+`exp+<slug>` link scheme the package's config plugin added.
 
 ## `scanignore` and `scandelete`
 

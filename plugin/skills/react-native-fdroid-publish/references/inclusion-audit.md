@@ -71,8 +71,11 @@ APK contains it, and it looks safe. F-Droid's scanner reads Gradle files, not bu
 `buildFromSource` hides nothing from it. With `scandelete: node_modules` the scanner deletes that
 file, autolinking can no longer build the module, and the build fails days later on F-Droid's
 server. `expo install` puts the package in `dependencies`, so the recipe's `--prod` install keeps
-it. Remove it in the mirror, with the other excluded packages, and keep it in the source
-repository for development builds. The mirror's install-and-scan step (`build-mirror.md`) is what
+it. Uninstall it in the mirror **before prebuild**, with the other excluded packages, and keep it
+in the source repository for development builds. An `exp+<slug>` scheme in the mirrored
+`AndroidManifest.xml` is the visible sign it was removed too late: its config plugin ran at
+prebuild. The scanner doesn't flag that scheme, but it is a leftover of a package the build no
+longer has. The mirror's install-and-scan step (`build-mirror.md`) is what
 catches the next one.
 
 ## `INTERNET`
