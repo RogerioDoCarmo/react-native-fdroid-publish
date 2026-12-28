@@ -33,7 +33,8 @@ Start from [../templates/android-mirror.yml](../templates/android-mirror.yml) an
 1. checks out the **release tag** (the variant and the patches belong to that tag's lockfile);
 2. derives `versionName` and `versionCode` from the tag and refuses a mismatch with `app.json`;
 3. installs, then `pnpm remove`s the excluded packages, the variant's and dev-only ones such as
-   `expo-dev-client` (so the lockfile drops them);
+   `expo-dev-client`, **before prebuild**: the lockfile drops them and their config plugins never
+   run (`expo-dev-client`'s would add an `exp+<slug>` link scheme to the main activity);
 4. writes the variant into `package.json`, adds `buildFromSource: [".*"]`, drops the `prepare`
    script (husky), strips `updates`/`runtimeVersion` from `app.json`;
 5. runs `expo prebuild --platform android --no-install` with the variant set;
@@ -130,6 +131,7 @@ git rev-parse HEAD; git rev-parse 'vX.Y.Z^{commit}'           # the same hash, t
 grep -n 'versionCode\|versionName' android/app/build.gradle
 cat .npmrc; grep -A3 '"autolinking"' package.json
 grep -nE 'firebase|expo-updates|expo-dev-client|mlkit|installreferrer' package.json pnpm-lock.yaml || echo clean
+grep -n 'android:scheme="exp+' android/app/src/main/AndroidManifest.xml || echo 'no exp+ scheme'
 ls fastlane/metadata/android/
 ```
 
