@@ -50,7 +50,7 @@ Give every native dependency and every network use one of these:
 | `com.google.mlkit`, `play-services-code-scanner`, `camera-mlkit-vision` | `expo-camera/android/build.gradle` | patch |
 | `com.android.installreferrer` | `expo-application/android/build.gradle` | patch |
 | `expo-updates` | `package.json`, `app.json` → `updates`, `runtimeVersion` | remove: it downloads JavaScript F-Droid never reviewed |
-| `expo-dev-client` | `package.json` | remove from the mirror (`pnpm remove expo-dev-client` in the recipe) |
+| `expo-dev-client` | `package.json` → `dependencies`, where `expo install` puts it | remove in the mirror, with the excluded packages; keep it in the source repository (below) |
 | Analytics, ads, remote config | `package.json` | remove |
 | Prebuilt AARs | every Expo module's `local-maven-repo/` | made irrelevant by `buildFromSource: [".*"]` |
 | `INTERNET`, `ACCESS_NETWORK_STATE` | React Native's core manifest adds `INTERNET` for the Metro dev server | strip in the release manifest when nothing needs it |
@@ -62,6 +62,18 @@ through `expo-camera`, which the app used only for the front-camera preview.
 ⚠️ **A compile-only switch is not removal.** Expo SDK 57 added
 `expo.camera.barcode-scanner-enabled=false`, which only demotes ML Kit to `compileOnly`: it is
 still fetched, still compiled against, and still flagged by the scanner.
+
+⚠️ **A debug-only dependency is still a finding.** `expo-dev-client` brings in
+`expo-dev-launcher`, whose `build.gradle` declares `play-services-code-scanner` and ML Kit
+`barcode-scanning` for debug builds only, for the launcher's QR scanner (measured on SDK 57,
+`expo-dev-launcher` 57.0.23). Release builds compile the launcher to stubs, so no store build or
+APK contains it, and it looks safe. F-Droid's scanner reads Gradle files, not build types, and
+`buildFromSource` hides nothing from it. With `scandelete: node_modules` the scanner deletes that
+file, autolinking can no longer build the module, and the build fails days later on F-Droid's
+server. `expo install` puts the package in `dependencies`, so the recipe's `--prod` install keeps
+it. Remove it in the mirror, with the other excluded packages, and keep it in the source
+repository for development builds. The mirror's install-and-scan step (`build-mirror.md`) is what
+catches the next one.
 
 ## `INTERNET`
 
