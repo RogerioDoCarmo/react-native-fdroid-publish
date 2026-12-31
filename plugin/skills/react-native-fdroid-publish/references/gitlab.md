@@ -61,7 +61,7 @@ body is checked, then shown to the owner:
 
 ```bash
 node glab-fdroid.mjs template rfp rfp.md        # or: template mr merge-request.md
-node glab-fdroid.mjs check rfp rfp.md           # or: check mr ... / check text comment.md
+node glab-fdroid.mjs check rfp rfp.md           # or: check mr ... / check update ... / check text comment.md
 ```
 
 `check` reports every line of the live template the body dropped, and any other store the text
@@ -160,7 +160,48 @@ Comments (`/notes`) on issues and MRs need a login.
 `sys.stdin` decodes as cp1252 and shows `â€”` for an em dash that GitLab stored correctly. Read the
 bytes (`json.loads(sys.stdin.buffer.read().decode('utf-8'))`) and compare with the source file.
 
+## An update merge request
+
+Once the app is in, `checkupdates` adds each new version by itself (`after-publishing.md`). A
+release that changes what the build needs (an Expo SDK or React Native upgrade) gets a merge request
+by hand instead, titled `Update <App> to <version>`.
+
+⚠️ **Send it after the release tag.** The recipe's `commit:` is the mirror's commit for that tag,
+and the mirror commit exists only once the tag's workflow run has pushed it (Miroji 1.8.0,
+fdroiddata!65266).
+
+⚠️ **Sync the fork first.** A fork left since the first submission falls far behind fdroiddata
+(Miroji's: 18,519 commits). Writes to it then time out ("Deadline Exceeded"), and a branch cannot
+be created at the upstream commit the fork doesn't hold ("invalid reference name"). GitLab's own
+fork sync merges upstream into the fork's `master` on the server; `sync-fork` refuses when `master`
+holds commits of its own (`ahead` above 0), and `put-recipe` refuses to branch from a `master` that
+is behind:
+
+```bash
+node glab-fdroid.mjs sync-fork <app>-fdroid-data
+```
+
+**Branch per version.** The new app's branch (`<applicationId>`) was merged and deleted long ago;
+give each update its own branch, `<applicationId>-<version>`:
+
+```bash
+node glab-fdroid.mjs put-recipe <app>-fdroid-data <applicationId> recipe.yml "Update <App> to <version>" <applicationId>-<version>
+node glab-fdroid.mjs check update update.md
+node glab-fdroid.mjs open-update-mr <app>-fdroid-data <applicationId>-<version> "Update <App> to <version>" update.md
+```
+
+fdroiddata's merge request template is for new apps and says, at its top, "For updates or other
+types of MRs replace the text below". So an update's body is plain text: what changed in the
+recipe and why (the SDK, a new `scanignore` path, a removed patch), the mirror commit and version
+code, and what was checked locally. `open-update-mr` refuses a body that is empty, still holds the
+new-app template, `/label ~"New App"` or `Closes rfp#`, or names another store, and a title not
+shaped `Update <App> to <version>`. Show the owner the text first, like any other.
+
+The helper retries a read that gitlab.com does not answer (DNS and TLS timeouts happen); it never
+retries a write, which may have landed.
+
 ## Done
 
 The merge request is open with `Closes rfp#N` and collaboration allowed, and its pipeline has
-started.
+started. For an update: the fork is in sync, the merge request is open from its own branch, and its
+pipeline has started.

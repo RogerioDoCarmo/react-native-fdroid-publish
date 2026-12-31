@@ -29,7 +29,15 @@ The `com.google.*` classes that legitimately remain are Material Components, Gua
 Prone annotations and AutoValue, all Apache-2.0.
 
 Check 8 then 9 is the test that the scan lists are right: too little in `scanignore` and the build
-breaks; too much and the scanner reports the entry unused, which is an error.
+breaks; too much and the scanner reports the entry unused, which is an error. Before check 9,
+compare check 8's flagged Gradle files (the run with no lists) with check 2's module list: a linked
+module whose `android/build.gradle` is flagged needs a `scanignore` entry, even though the scan with
+lists passes without one (`recipe.md`).
+
+⚠️ **Check 7 on an unsigned APK.** A debug-signed APK carries an extra block in its signing
+block, and the scanner reports it as "Dependency metadata", which F-Droid's own unsigned build
+doesn't have. Run fdroidserver's `common.remove_signing_keys` on the tree (what F-Droid's build
+does) and build unsigned before scanning the APK.
 
 ## Tools
 
@@ -43,7 +51,14 @@ breaks; too much and the scanner reports the entry unused, which is an error.
 
 ⚠️ Windows: pass `PYTHONIOENCODING=utf-8` (or `sys.stdout.reconfigure(encoding="utf-8")` under
 `python -I`, which ignores the variable) or output with non-ASCII text crashes in `cp1252`. Use
-`git grep` rather than `grep -r` across a repo with `node_modules`; the latter can hang.
+`git grep` rather than `grep -r` across a repo with `node_modules`; the latter can hang. More
+Windows-only steps, from Miroji 1.8.0:
+
+- The source scan (check 8) also deletes `gradlew`, `gradle/wrapper/gradle-wrapper.jar` and the
+  `win64-bin` Hermes compiler, which F-Droid's Linux build never uses. Restore them before check 9.
+- The native build can exceed the path length limit; pass `-Pandroid.cmakeVersion=3.31.6` (its
+  Ninja handles long paths) to the local build only, never to the recipe.
+- `fdroid rewritemeta` garbles an accented `AuthorName` unless `PYTHONUTF8=1` is set.
 
 ## Record the numbers
 

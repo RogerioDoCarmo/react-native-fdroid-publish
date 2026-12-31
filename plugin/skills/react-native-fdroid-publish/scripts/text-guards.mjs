@@ -28,3 +28,27 @@ export function templateGaps(template, body, { quickActions = true } = {}) {
   }
   return gaps;
 }
+
+// fdroiddata's merge request template is for new apps, and says: "For updates or
+// other types of MRs replace the text below". An update's body is free text, so it
+// is refused only when it is empty or still carries the new-app template.
+export function updateBodyProblems(body) {
+  const problems = [];
+  if (body.trim() === '') problems.push('is empty');
+  if (/TEMPLATE FOR NEW APP INCLUSION|Abstract for new app inclusion/iu.test(body)) {
+    problems.push('still holds the new-app template; for an update, F-Droid says to replace it');
+  }
+  if (/^\/label ~"New App"/mu.test(body)) problems.push('carries the /label ~"New App" line');
+  if (/^Closes rfp#/mu.test(body)) problems.push('closes an RFP; an update has none');
+  return problems;
+}
+
+// Titles fdroiddata expects: "New app: <App>" (its template's checklist) and
+// "Update <App> to <version>" (what its maintainers and checkupdates-bot use).
+export function titleProblem(kind, title) {
+  if (kind === 'mr' && !/^New app: \S/u.test(title)) return `"${title}" should read "New app: <App>"`;
+  if (kind === 'update' && !/^Update \S.* to \S+$/u.test(title)) {
+    return `"${title}" should read "Update <App> to <version>"`;
+  }
+  return null;
+}

@@ -51,16 +51,29 @@ module that pins Java or Kotlin 17 itself disagrees with it. Find them:
 grep -rlE --include=build.gradle --include=build.gradle.kts 'jvmTarget|JavaVersion|jvmToolchain' node_modules
 ```
 
-Seen so far: `@react-native-community/datetimepicker` and `react-native-worklets` (`build.gradle`
-in older versions, `build.gradle.kts` in newer; the `sed` must name the file that exists).
+Seen so far: `@react-native-community/datetimepicker`, `react-native-worklets` and, on SDK 57,
+`react-native-reanimated` (`build.gradle` in older versions, `build.gradle.kts` in newer; the `sed`
+must name the file that exists).
 
-⚠️ **CMake.** `expo-modules-core` builds native code with CMake, and Gradle asks for one exact
-version. F-Droid's build image has none; Gradle accepts a CMake on `PATH` when the version matches.
-Debian trixie packages `cmake` 3.31.6, which is what SDK 57 asks for. When an upgrade moves the
-requested version, check what trixie (or trixie-backports) ships before anything else.
+⚠️ **CMake: check what the project asks for.** Native modules build with CMake, and Gradle wants
+the version the project names (`android.cmakeVersion`, or a module's own `cmake { version }`).
+OmniMorse asked for 3.31.6: the build image had none, and the fix was Debian trixie's `cmake`
+3.31.6 on `PATH`. Miroji on SDK 57 named no version at all, the recipe installed no CMake, and the
+build installed the Android SDK's CMake 3.22.1 by itself and passed. So grep the prebuilt project first:
+
+```bash
+grep -rn 'cmakeVersion\|cmake {' android node_modules/*/android node_modules/@*/*/android --include='*.gradle*' --include='*.properties'
+```
+
+A named version means installing exactly that one; check what trixie (or trixie-backports) ships
+before anything else. No named version means no `cmake` line is needed.
 
 ⚠️ **Package manager version.** Install the version `packageManager` names, or one the lockfile
 format accepts (Miroji: `pnpm@10`; OmniMorse: `pnpm@10.4.1`).
+
+⚠️ **Node version.** Debian's `nodejs` is what the build gets. React Native 0.86.3 declares
+`^20.19.4` in `engines`, and trixie's 20.19.2 still built it, locally and on F-Droid's server
+(Miroji 1.8.0). pnpm only warns about `engines`; don't download a newer Node to silence it.
 
 ⚠️ **Dev-only packages.** `--prod` skips `devDependencies` only. `expo-dev-client` sits in
 `dependencies`, and its launcher names Play Services and ML Kit in a debug-only Gradle line the
@@ -84,8 +97,15 @@ entry is an error. Entries seen (paths are relative to the repo root):
 | `node_modules/expo-modules-autolinking/scripts/android/autolinking_implementation.gradle` | flagged in SDK 54, not in 57 | Miroji |
 | `node_modules/react-native/ReactAndroid/publish.gradle` | local publishing repo | both |
 | `node_modules/react-native-safe-area-context/android/build.gradle` | the `node_modules/react-native/android` repo | both |
-| `node_modules/react-native-svg/android/build.gradle` | same | OmniMorse |
+| `node_modules/react-native-svg/android/build.gradle` | same | both (Miroji: a peer of on-device Storybook) |
 | `node_modules/@react-native-async-storage/async-storage/android/build.gradle` | resolved module path | OmniMorse |
+
+⚠️ **A clean scan does not prove the build.** With `scandelete: node_modules`, the scan reports
+0 fatal whatever it deletes, including a file an autolinked module needs. Miroji's
+`react-native-svg/android/build.gradle` was flagged and missing from `scanignore`; the module came
+in as a peer dependency of on-device Storybook, so nobody expected it. Compare the flagged Gradle
+files against what autolinking links (`local-verification.md`, check 8): every flagged
+`<module>/android/build.gradle` of a linked module goes in `scanignore`.
 
 ## Top-level fields
 

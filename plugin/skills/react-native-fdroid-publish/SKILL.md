@@ -153,7 +153,9 @@ public status URLs, and offer the owner a scheduled check instead of promising a
 page answers, search the repository for every place that shows a store badge and propose the
 F-Droid badge for each (README, landing page, mirror README, repository description), then add the
 F-Droid section to the privacy policy and confirm the next plain release updates the mirror by
-itself: [references/after-publishing.md](references/after-publishing.md). Each later release
+itself: [references/after-publishing.md](references/after-publishing.md). A release that moves
+the Expo SDK or React Native needs an update merge request of its own, sent after the release tag
+([references/gitlab.md](references/gitlab.md), "An update merge request"). Each later release
 also makes the test build stale; refresh it from the mirror tag
 ([references/test-builds.md](references/test-builds.md)).
 
