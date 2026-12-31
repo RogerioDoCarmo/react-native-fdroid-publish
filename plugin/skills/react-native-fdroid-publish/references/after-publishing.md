@@ -104,8 +104,13 @@ Open one pull request for the repository's changes and leave the merge to the ow
 ⚠️ When an upgrade changes what the build needs (a patch no longer applies, a new `scanignore`
 path, a new CMake version), the automatic build fails silently on F-Droid's side. Watch the app's
 build log at `https://monitor.f-droid.org/builds/log/<applicationId>/<versionCode>` after each
-release, and send an fdroiddata merge request updating the recipe when it fails. Run
-`local-verification.md` on the release before tagging when the Expo SDK or React Native moved.
+release, and send an fdroiddata merge request updating the recipe when it fails.
+
+⚠️ **An Expo SDK or React Native upgrade breaks the copied entry.** `checkupdates` copies the
+previous build entry, which still holds the old SDK's `prebuild` and `scanignore` lines. Don't wait
+for it to fail: run `local-verification.md` on the release before tagging, then send an update
+merge request with the new entry right after the tag (`gitlab.md`, "An update merge request").
+Miroji 1.8.0 (SDK 57) went this way: all 9 jobs green, merged the same day without comments.
 
 ## Done
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { OTHER_STORES, templateGaps } from '../plugin/skills/react-native-fdroid-publish/scripts/text-guards.mjs';
+import { OTHER_STORES, templateGaps, titleProblem, updateBodyProblems } from '../plugin/skills/react-native-fdroid-publish/scripts/text-guards.mjs';
 
 test('names of other stores and platforms are caught', () => {
   for (const text of [
@@ -72,4 +72,28 @@ test('an existing MR body may lack the quick action GitLab already ran', () => {
 test('Closes rfp# needs a number', () => {
   assert.deepEqual(templateGaps(template, filled.replace('rfp#4676', 'rfp#')), ['Closes rfp#']);
   assert.deepEqual(templateGaps(template, filled.replace('Closes rfp#4676', 'Closes rfp#4676 and more')), ['Closes rfp#']);
+});
+
+test('an update body is free text, without the new-app template', () => {
+  assert.deepEqual(updateBodyProblems('Updates Miroji to 1.8.0 (versionCode 10800).\n'), []);
+  assert.deepEqual(updateBodyProblems('  \n'), ['is empty']);
+  assert.deepEqual(updateBodyProblems('<!--TEMPLATE FOR NEW APP INCLUSION! For updates replace the text below-->\nx'), [
+    'still holds the new-app template; for an update, F-Droid says to replace it',
+  ]);
+  assert.deepEqual(updateBodyProblems('## Abstract for new app inclusion\nx'), [
+    'still holds the new-app template; for an update, F-Droid says to replace it',
+  ]);
+  assert.deepEqual(updateBodyProblems('x\n/label ~"New App"'), ['carries the /label ~"New App" line']);
+  assert.deepEqual(updateBodyProblems('x\nCloses rfp#4676'), ['closes an RFP; an update has none']);
+  assert.deepEqual(updateBodyProblems('Mentions /label ~"New App" and Closes rfp#1 mid-line.'), []);
+});
+
+test('merge request titles follow fdroiddata', () => {
+  assert.equal(titleProblem('mr', 'New app: OmniMorse'), null);
+  assert.equal(titleProblem('mr', 'Add OmniMorse'), '"Add OmniMorse" should read "New app: <App>"');
+  assert.equal(titleProblem('mr', 'New app: '), '"New app: " should read "New app: <App>"');
+  assert.equal(titleProblem('update', 'Update Miroji to 1.8.0'), null);
+  assert.equal(titleProblem('update', 'Update Miroji'), '"Update Miroji" should read "Update <App> to <version>"');
+  assert.equal(titleProblem('update', 'Miroji 1.8.0'), '"Miroji 1.8.0" should read "Update <App> to <version>"');
+  assert.equal(titleProblem('text', 'anything'), null);
 });
